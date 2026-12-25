@@ -1,827 +1,1243 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nacho Lee Interactivo</title>
-  <style>
-    :root {
-      --bg: #eff6ff;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --accent: #f59e0b;
-      --ok: #16a34a;
-      --err: #dc2626;
-      --purple: #7c3aed;
-      --teal: #0f766e;
-      --text: #0f172a;
-      --muted: #475569;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(180deg, #dbeafe 0%, #f8fafc 55%, #fef9c3 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 36px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
-    }
-    .top-bar {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .title { font-weight: 800; font-size: 1.1rem; }
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: rgba(255,255,255,0.2);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-    .speed-btn {
-      border: none;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-weight: 700;
-      cursor: pointer;
-      background: rgba(255,255,255,0.22);
-      color: #fff;
-    }
-    .speed-btn.active { background: #facc15; color: #0f172a; }
-    .strip {
-      max-width: 920px;
-      margin: 10px auto 0;
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .chip {
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-weight: 800;
-      cursor: pointer;
-      background: rgba(255,255,255,0.22);
-      color: #fff;
-      white-space: nowrap;
-    }
-    .chip.active { background: #facc15; color: #0f172a; }
-    main { max-width: 920px; margin: 14px auto 0; padding: 0 12px; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .tab {
-      border: 2px solid #cbd5e1;
-      background: #fff;
-      color: var(--muted);
-      border-radius: 14px;
-      padding: 10px 4px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .tab.active {
-      border-color: var(--primary);
-      background: #eff6ff;
-      color: var(--primary-dark);
-    }
-    .card {
-      background: var(--card);
-      border: 2px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 8px 24px rgba(15,23,42,0.07);
-    }
-    .toolbar-sheet {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-    }
-    .toolbar-label { font-weight: 700; color: var(--muted); font-size: 0.9rem; }
-    h2 { margin: 0 0 4px; text-align: center; color: var(--primary-dark); }
-    .sub { margin: 0 0 16px; text-align: center; color: var(--muted); font-weight: 600; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-      gap: 12px;
-    }
-    .syl {
-      border: 3px solid #cbd5e1;
-      border-radius: 18px;
-      padding: 16px 8px;
-      text-align: center;
-      background: #f8fafc;
-      cursor: pointer;
-    }
-    .syl.active { border-color: var(--primary); background: #dbeafe; }
-    .syl .em { font-size: 2.2rem; display: block; }
-    .syl .txt { font-size: 2.1rem; font-weight: 900; margin-top: 4px; }
-    .syl .hint { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .stage {
-      background: #f8fafc;
-      border: 2px dashed #94a3b8;
-      border-radius: 18px;
-      padding: 20px 12px;
-      text-align: center;
-      margin: 12px 0;
-    }
-    .blocks {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      transition: gap 0.35s;
-    }
-    .blocks.merged { gap: 0; }
-    .blk {
-      background: var(--primary);
-      color: #fff;
-      font-size: 2rem;
-      font-weight: 900;
-      padding: 10px 18px;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-    .blocks.merged .blk { background: var(--ok); border-radius: 6px; }
-    .plus { font-size: 1.8rem; font-weight: 900; color: var(--muted); }
-    .blocks.merged .plus { display: none; }
-    .result { font-size: 2rem; font-weight: 900; color: var(--ok); margin-top: 12px; min-height: 38px; }
-    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-ok { background: var(--ok); color: #fff; }
-    .btn-warn { background: var(--accent); color: #0f172a; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-ghost { background: #fff; color: var(--text); border: 2px solid #cbd5e1; }
-    .slots, .opts { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .slot {
-      min-width: 72px;
-      height: 56px;
-      border: 3px dashed #94a3b8;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 900;
-      background: #fff;
-      padding: 0 10px;
-    }
-    .slot.ok { border-style: solid; border-color: var(--ok); background: #dcfce7; color: #14532d; }
-    .opt {
-      border: 2px solid #94a3b8;
-      background: #fff;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 1.5rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .opt:disabled { opacity: 0.35; }
-    .reading {
-      background: #fffbeb;
-      border: 2px solid #fde68a;
-      border-radius: 16px;
-      padding: 18px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      line-height: 1.9;
-      text-align: center;
-    }
-    .word { padding: 2px 5px; border-radius: 8px; cursor: pointer; display: inline-block; }
-    .word.hi { background: var(--primary); color: #fff; }
-    .status {
-      margin-top: 10px;
-      text-align: center;
-      font-weight: 700;
-      color: var(--purple);
-      min-height: 24px;
-    }
-    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
-    .err-box {
-      background: #fef2f2;
-      border: 2px solid #fecaca;
-      color: var(--err);
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: none;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aprende a Leer - Método Nacho</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente legible y amigable para niños -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            background: linear-gradient(135deg, #FFF7ED 0%, #E0F2FE 50%, #FCE7F3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-    /* HOJA DE PRÁCTICA IMPRIMIBLE */
-    #printSheet {
-      display: none;
-      background: #fff;
-      color: #0f172a;
-      padding: 24px;
-    }
-    .sheet-header {
-      border-bottom: 3px solid #2563eb;
-      padding-bottom: 10px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-    }
-    .sheet-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .sheet-box {
-      border: 2px solid #94a3b8;
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-    .sheet-trace {
-      border-bottom: 2px dashed #64748b;
-      height: 30px;
-      margin-top: 8px;
-    }
-    .sheet-words {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .sheet-word-row {
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-weight: 700;
-    }
-    .sheet-lines {
-      border-bottom: 2px dashed #94a3b8;
-      height: 32px;
-      margin-bottom: 10px;
-    }
+        /* Efecto botón 3D táctil para niños */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
 
-    @media print {
-      body { background: #fff; padding: 0; }
-      header, main { display: none; }
-      #printSheet { display: block; padding: 0; }
-    }
-  </style>
-</head>
-<body>
-<header>
-  <div class="top-bar">
-    <div class="title">📘 Nacho Lee Interactivo</div>
-    <div class="controls">
-      <button class="speed-btn active" id="spdNormal" type="button">Normal</button>
-      <button class="speed-btn" id="spdSlow" type="button">Despacio</button>
-      <div class="pill">⭐ <span id="stars">0</span></div>
-    </div>
-  </div>
-  <div class="strip" id="strip"></div>
-</header>
+        /* Animación de fusión de sílabas */
+        .syllable-block {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), margin 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.5s ease;
+        }
+        .merged .syllable-block {
+            margin-left: -4px !important;
+            margin-right: -4px !important;
+            border-radius: 0.75rem !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .merged .plus-sign {
+            opacity: 0;
+            width: 0 !important;
+            margin: 0 !important;
+            transform: scale(0);
+        }
+        .plus-sign {
+            transition: all 0.4s ease;
+        }
 
-<main>
-  <div class="err-box" id="errBox"></div>
+        /* Resaltado de lectura */
+        .reading-active {
+            transform: scale(1.12);
+            background-color: #FEF08A !important;
+            color: #9A3412 !important;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+            border-color: #F59E0B !important;
+        }
 
-  <div class="toolbar-sheet">
-    <div class="toolbar-label" id="sheetInfo">Hoja de práctica lista</div>
-    <div class="row" style="margin-top:0;">
-      <button class="btn btn-teal" id="btnPrint" type="button">🖨️ Imprimir ficha</button>
-      <button class="btn btn-ghost" id="btnExport" type="button">📄 Exportar ficha (.html)</button>
-    </div>
-  </div>
+        /* Animación de pop para tarjetas */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.35s ease;
+        }
 
-  <div class="tabs" id="tabs">
-    <button class="tab active" data-tab="silabas" type="button">🔤 Sílabas</button>
-    <button class="tab" data-tab="une" type="button">🧩 Une</button>
-    <button class="tab" data-tab="juego" type="button">🎮 Juego</button>
-    <button class="tab" data-tab="frases" type="button">📖 Frases</button>
-    <button class="tab" data-tab="cuentos" type="button">📚 Cuentos</button>
-  </div>
-  <div class="card" id="app"></div>
-</main>
+        /* Animación de error suave */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease;
+        }
 
-<section id="printSheet" aria-hidden="true"></section>
+        /* Ocultar scrollbar en selector de niveles */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
 
-<script>
-(function () {
-  const LESSONS = [
-    { label: 'Vocales', title: 'Las 5 vocales', sub: 'Toca cada vocal para escucharla',
-      syl: [{t:'A',e:'✈️',h:'Avión'},{t:'E',e:'🐘',h:'Elefante'},{t:'I',e:'🦎',h:'Iguana'},{t:'O',e:'🐻',h:'Oso'},{t:'U',e:'🍇',h:'Uva'}],
-      words: [{w:'OSO',s:['O','SO'],e:'🐻'},{w:'UVA',s:['U','VA'],e:'🍇'},{w:'ALA',s:['A','LA'],e:'🪽'}],
-      phrases: ['El oso y la uva.', 'Ana ve el avión.', 'El elefante es grande o pequeño.', 'Ocho osos y dos uvas.'] },
-    { label: 'Y/E/O', title: 'Conjunciones (y, e, o, u)', sub: 'Unión de palabras e ideas',
-      syl: [{t:'y',e:'🔗',h:'Une'},{t:'e',e:'🔗',h:'Antes de i'},{t:'o',e:'🔀',h:'Elige'},{t:'u',e:'🔀',h:'Antes de o'}],
-      words: [{w:'SOL Y LUNA',s:['SOL','Y','LUNA'],e:'🌗'},{w:'PAN O QUESO',s:['PAN','O','QUESO'],e:'🥪'}],
-      phrases: ['Mamá y papá me aman.', '¿Quieres leche o jugo?', 'Agua e hielo en el vaso.', 'Uno u otro sirve.'] },
-    { label: 'M', title: 'Letra M', sub: 'ma - me - mi - mo - mu',
-      syl: ['ma','me','mi','mo','mu'].map(t=>({t})),
-      words: [{w:'MAMÁ',s:['MA','MÁ'],e:'👩'},{w:'MESA',s:['ME','SA'],e:'🪑'},{w:'MONO',s:['MO','NO'],e:'🐒'}],
-      phrases: ['Mi mamá me ama.', 'El mono sube a la mesa.', 'Mi mano y mi mamá.'] },
-    { label: 'P', title: 'Letra P', sub: 'pa - pe - pi - po - pu',
-      syl: ['pa','pe','pi','po','pu'].map(t=>({t})),
-      words: [{w:'PAPÁ',s:['PA','PÁ'],e:'👨'},{w:'PATO',s:['PA','TO'],e:'🦆'},{w:'PERA',s:['PE','RA'],e:'🍐'}],
-      phrases: ['Papá ama a mamá.', 'El pato nada y juega.', 'Pepe come una pera.'] },
-    { label: 'S', title: 'Letra S', sub: 'sa - se - si - so - su',
-      syl: ['sa','se','si','so','su'].map(t=>({t})),
-      words: [{w:'SAPO',s:['SA','PO'],e:'🐸'},{w:'SOPA',s:['SO','PA'],e:'🍲'},{w:'SOL',s:['SOL'],e:'☀️'}],
-      phrases: ['El sapo salta alto.', 'Susi toma sopa caliente.', 'El sol y la luna.'] },
-    { label: 'L', title: 'Letra L', sub: 'la - le - li - lo - lu',
-      syl: ['la','le','li','lo','lu'].map(t=>({t})),
-      words: [{w:'LUNA',s:['LU','NA'],e:'🌙'},{w:'LORO',s:['LO','RO'],e:'🦜'},{w:'LEÓN',s:['LE','ÓN'],e:'🦁'}],
-      phrases: ['La luna sale de noche.', 'El loro canta alegre.', 'El león duerme mucho.'] },
-    { label: 'T', title: 'Letra T', sub: 'ta - te - ti - to - tu',
-      syl: ['ta','te','ti','to','tu'].map(t=>({t})),
-      words: [{w:'TOMATE',s:['TO','MA','TE'],e:'🍅'},{w:'TAZA',s:['TA','ZA'],e:'☕'},{w:'TORO',s:['TO','RO'],e:'🐂'}],
-      phrases: ['Tito come tomate rojo.', 'La taza tiene leche.', 'El toro está en el campo.'] },
-    { label: 'N', title: 'Letra N', sub: 'na - ne - ni - no - nu',
-      syl: ['na','ne','ni','no','nu'].map(t=>({t})),
-      words: [{w:'NUBE',s:['NU','BE'],e:'☁️'},{w:'NIDO',s:['NI','DO'],e:'🪺'}],
-      phrases: ['La nube es blanca.', 'El nido tiene huevos.'] },
-    { label: 'D', title: 'Letra D', sub: 'da - de - di - do - du',
-      syl: ['da','de','di','do','du'].map(t=>({t})),
-      words: [{w:'DADO',s:['DA','DO'],e:'🎲'},{w:'DEDO',s:['DE','DO'],e:'☝️'}],
-      phrases: ['Daniel tira el dado.', 'Mi dedo es pequeño.'] },
-    { label: 'B', title: 'Letra B', sub: 'ba - be - bi - bo - bu',
-      syl: ['ba','be','bi','bo','bu'].map(t=>({t})),
-      words: [{w:'BEBÉ',s:['BE','BÉ'],e:'👶'},{w:'BOTA',s:['BO','TA'],e:'👢'}],
-      phrases: ['El bebé ríe mucho.', 'Mi bota es de lluvia.'] },
-    { label: 'C', title: 'Letra C', sub: 'ca - ce - ci - co - cu',
-      syl: ['ca','ce','ci','co','cu'].map(t=>({t})),
-      words: [{w:'CASA',s:['CA','SA'],e:'🏠'},{w:'CEBRA',s:['CE','BRA'],e:'🦓'}],
-      phrases: ['Mi casa es bonita.', 'La cebra tiene rayas.'] },
-    { label: 'F', title: 'Letra F', sub: 'fa - fe - fi - fo - fu',
-      syl: ['fa','fe','fi','fo','fu'].map(t=>({t})),
-      words: [{w:'FOCA',s:['FO','CA'],e:'🦭'},{w:'FOTO',s:['FO','TO'],e:'📷'}],
-      phrases: ['La foca juega feliz.', 'Tomamos una foto.'] },
-    { label: 'G', title: 'Letra G', sub: 'ga - ge - gi - go - gu',
-      syl: ['ga','ge','gi','go','gu'].map(t=>({t})),
-      words: [{w:'GATO',s:['GA','TO'],e:'🐱'},{w:'GORRA',s:['GO','RRA'],e:'🧢'}],
-      phrases: ['El gato toma leche.', 'Gaby usa su gorra.'] },
-    { label: 'H', title: 'Letra H', sub: 'ha - he - hi - ho - hu',
-      syl: ['ha','he','hi','ho','hu'].map(t=>({t})),
-      words: [{w:'HADA',s:['HA','DA'],e:'🧚'},{w:'HELADO',s:['HE','LA','DO'],e:'🍦'}],
-      phrases: ['El hada tiene alas.', 'Quiero un helado frío.'] },
-    { label: 'J', title: 'Letra J', sub: 'ja - je - ji - jo - ju',
-      syl: ['ja','je','ji','jo','ju'].map(t=>({t})),
-      words: [{w:'JUGO',s:['JU','GO'],e:'🧃'},{w:'JIRAFA',s:['JI','RA','FA'],e:'🦒'}],
-      phrases: ['Tomo jugo de naranja.', 'La jirafa es alta.'] },
-    { label: 'K', title: 'Letra K', sub: 'ka - ke - ki - ko - ku',
-      syl: ['ka','ke','ki','ko','ku'].map(t=>({t})),
-      words: [{w:'KOALA',s:['KO','A','LA'],e:'🐨'},{w:'KIWI',s:['KI','WI'],e:'🥝'}],
-      phrases: ['El koala come hojas.', 'El kiwi es verde.'] },
-    { label: 'Ñ', title: 'Letra Ñ', sub: 'ña - ñe - ñi - ño - ñu',
-      syl: ['ña','ñe','ñi','ño','ñu'].map(t=>({t})),
-      words: [{w:'NIÑO',s:['NI','ÑO'],e:'👦'},{w:'PIÑA',s:['PI','ÑA'],e:'🍍'}],
-      phrases: ['El niño juega feliz.', 'La piña está dulce.'] },
-    { label: 'Q', title: 'Letra Q', sub: 'que - qui',
-      syl: ['que','qui'].map(t=>({t})),
-      words: [{w:'QUESO',s:['QUE','SO'],e:'🧀'}],
-      phrases: ['El ratón come queso.', 'Quique quiere un perro.'] },
-    { label: 'R', title: 'Letra R', sub: 'ra - re - ri - ro - ru',
-      syl: ['ra','re','ri','ro','ru'].map(t=>({t})),
-      words: [{w:'RANA',s:['RA','NA'],e:'🐸'},{w:'ROSA',s:['RO','SA'],e:'🌹'}],
-      phrases: ['La rana salta en el río.', 'La rosa huele bien.'] },
-    { label: 'V', title: 'Letra V', sub: 'va - ve - vi - vo - vu',
-      syl: ['va','ve','vi','vo','vu'].map(t=>({t})),
-      words: [{w:'VACA',s:['VA','CA'],e:'🐄'},{w:'VELA',s:['VE','LA'],e:'🕯️'}],
-      phrases: ['La vaca da leche.', 'La vela alumbra.'] },
-    { label: 'W', title: 'Letra W', sub: 'wa - we - wi - wo - wu',
-      syl: ['wa','we','wi','wo','wu'].map(t=>({t})),
-      words: [{w:'WIFI',s:['WI','FI'],e:'📶'}],
-      phrases: ['En casa tenemos wifi.'] },
-    { label: 'X', title: 'Letra X', sub: 'xa - xe - xi - xo - xu',
-      syl: ['xa','xe','xi','xo','xu'].map(t=>({t})),
-      words: [{w:'TAXI',s:['TA','XI'],e:'🚕'}],
-      phrases: ['El taxi es amarillo.'] },
-    { label: 'Y', title: 'Letra Y', sub: 'ya - ye - yi - yo - yu',
-      syl: ['ya','ye','yi','yo','yu'].map(t=>({t})),
-      words: [{w:'YOYO',s:['YO','YO'],e:'🪀'}],
-      phrases: ['Juego con mi yoyo.'] },
-    { label: 'Z', title: 'Letra Z', sub: 'za - ze - zi - zo - zu',
-      syl: ['za','ze','zi','zo','zu'].map(t=>({t})),
-      words: [{w:'ZAPATO',s:['ZA','PA','TO'],e:'👟'},{w:'ZORRO',s:['ZO','RRO'],e:'🦊'}],
-      phrases: ['Mi zapato es azul.', 'El zorro corre rápido.'] }
-  ];
-
-  const STORIES = [
-    { title: '🐻 El oso y la miel', text: 'El oso sale de su casa y busca miel. Mira un árbol alto y sube despacio. Come miel y sonríe.' },
-    { title: '🐱 El gato Pepe', text: 'Pepe es un gato blanco. Duerme cerca del sol y corre cuando llega mamá.' },
-    { title: '🦆 El pato en el lago', text: 'Un pato nada en el lago azul. Ve a su amigo el sapo saltar sobre una hoja.' }
-  ];
-
-  const state = {
-    lesson: 0, tab: 'silabas', rate: 0.95, stars: 0,
-    wordIdx: 0, phraseIdx: 0, storyIdx: 0, merged: false, game: null, timer: null
-  };
-
-  function showErr(msg) {
-    const el = document.getElementById('errBox');
-    el.style.display = 'block';
-    el.textContent = msg;
-  }
-
-  function beep(freq = 520) {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      const ctx = new Ctx();
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.frequency.value = freq;
-      g.gain.value = 0.08;
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.12);
-    } catch (_) {}
-  }
-
-  function speak(text) {
-    beep(620);
-    try {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-CO';
-      u.rate = state.rate;
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
-  }
-
-  function addStars(n) {
-    state.stars += n;
-    document.getElementById('stars').textContent = state.stars;
-  }
-
-  function buildSheetHTML(lesson) {
-    const sylBoxes = lesson.syl.map(s => `
-      <div class="sheet-box">
-        <div style="font-size:1.5rem;">${s.e || ''}</div>
-        <div style="font-size:1.7rem;font-weight:900;">${s.t}</div>
-        <div class="sheet-trace"></div>
-      </div>`).join('');
-
-    const wordRows = lesson.words.map(w => `
-      <div class="sheet-word-row">
-        <div>${w.e} <strong>${w.w}</strong> (${w.s.join(' + ')})</div>
-        <div class="sheet-trace"></div>
-      </div>`).join('');
-
-    const phraseRows = lesson.phrases.map(p => `
-      <div style="margin-bottom:10px;">
-        <div style="font-weight:700;">${p}</div>
-        <div class="sheet-lines"></div>
-      </div>`).join('');
-
-    return `
-      <div class="sheet-header">
-        <div>
-          <h1 style="margin:0;font-size:1.5rem;color:#1d4ed8;">Hoja de Práctica · ${lesson.title}</h1>
-          <div style="color:#475569;font-size:0.95rem;">Método silábico y unión de palabras</div>
-        </div>
-        <div style="font-size:0.95rem;font-weight:700;">Nombre: ______________________</div>
-      </div>
-      <h3 style="margin:0 0 8px;">1. Sílabas para repasar</h3>
-      <div class="sheet-grid">${sylBoxes}</div>
-      <h3 style="margin:0 0 8px;">2. Unión de sílabas y copia</h3>
-      <div class="sheet-words">${wordRows}</div>
-      <h3 style="margin:0 0 8px;">3. Lectura y escritura de frases</h3>
-      ${phraseRows}
-    `;
-  }
-
-  function syncSheet() {
-    const l = LESSONS[state.lesson];
-    document.getElementById('sheetInfo').textContent = `Ficha lista: ${l.title}`;
-    document.getElementById('printSheet').innerHTML = buildSheetHTML(l);
-  }
-
-  function exportSheet() {
-    const l = LESSONS[state.lesson];
-    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ficha ${l.label}</title><style>
-      body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a}
-      .sheet-header{border-bottom:3px solid #2563eb;padding-bottom:10px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}
-      .sheet-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
-      .sheet-box{border:2px solid #94a3b8;border-radius:10px;padding:10px;text-align:center}
-      .sheet-trace{border-bottom:2px dashed #64748b;height:30px;margin-top:8px}
-      .sheet-words{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
-      .sheet-word-row{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-weight:700}
-      .sheet-lines{border-bottom:2px dashed #94a3b8;height:32px;margin-bottom:10px}
-    </style></head><body>${buildSheetHTML(l)}</body></html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ficha_${l.label.toLowerCase().replace(/[^a-z0-9ñ]+/g, '_')}.html`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function setupGame() {
-    const l = LESSONS[state.lesson];
-    const target = l.words[Math.floor(Math.random() * l.words.length)];
-    const pool = [...target.s, 'MA', 'PA', 'LA', 'SO'].slice(0, Math.max(4, target.s.length + 2));
-    state.game = {
-      target,
-      slots: Array(target.s.length).fill(null),
-      opts: pool.sort(() => Math.random() - 0.5).map((v, i) => ({ i, v, used: false })),
-      msg: ''
-    };
-  }
-
-  function renderStrip() {
-    const strip = document.getElementById('strip');
-    strip.innerHTML = '';
-    LESSONS.forEach((l, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (i === state.lesson ? ' active' : '');
-      b.textContent = l.label;
-      b.addEventListener('click', () => {
-        clearTimeout(state.timer);
-        state.lesson = i;
-        state.wordIdx = 0; state.phraseIdx = 0; state.merged = false;
-        if (state.tab === 'cuentos') state.tab = 'silabas';
-        if (state.tab === 'juego') setupGame();
-        syncTabs(); renderStrip(); render();
-      });
-      strip.appendChild(b);
-    });
-  }
-
-  function syncTabs() {
-    document.querySelectorAll('#tabs .tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === state.tab);
-    });
-  }
-
-  function makeWords(text) {
-    const wrap = document.createElement('div');
-    wrap.className = 'reading';
-    text.split(/\s+/).forEach(w => {
-      const sp = document.createElement('span');
-      sp.className = 'word';
-      sp.textContent = w + ' ';
-      sp.addEventListener('click', () => speak(w.replace(/[.,¡!¿?]/g, '')));
-      wrap.appendChild(sp);
-    });
-    return wrap;
-  }
-
-  function render() {
-    try {
-      syncSheet();
-      const app = document.getElementById('app');
-      const l = LESSONS[state.lesson];
-      app.innerHTML = '';
-
-      if (state.tab === 'silabas') {
-        app.innerHTML = `<h2>${l.title}</h2><p class="sub">${l.sub}</p>`;
-        const grid = document.createElement('div');
-        grid.className = 'grid';
-        l.syl.forEach(s => {
-          const card = document.createElement('div');
-          card.className = 'syl';
-          card.innerHTML = `${s.e ? `<span class="em">${s.e}</span>` : ''}<div class="txt">${s.t}</div><div class="hint">${s.h || 'Toca para oír'}</div>`;
-          card.addEventListener('click', () => {
-            card.classList.add('active');
-            setTimeout(() => card.classList.remove('active'), 260);
-            speak(s.h ? `${s.t}, de ${s.h}` : s.t);
-          });
-          grid.appendChild(card);
-        });
-        app.appendChild(grid);
-      } else if (state.tab === 'une') {
-        const w = l.words[state.wordIdx] || l.words[0];
-        app.innerHTML = `<h2>Une las sílabas</h2><p class="sub">Toca cada bloque o presiona Unir</p>`;
-        const picker = document.createElement('div');
-        picker.className = 'row';
-        l.words.forEach((item, i) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'btn ' + (i === state.wordIdx ? 'btn-warn' : 'btn-ghost');
-          b.textContent = `${item.e} ${item.w}`;
-          b.addEventListener('click', () => { state.wordIdx = i; state.merged = false; render(); });
-          picker.appendChild(b);
-        });
-        app.appendChild(picker);
-
-        const stage = document.createElement('div');
-        stage.className = 'stage';
-        stage.innerHTML = `<div style="font-size:3.5rem">${w.e}</div>`;
-        const blocks = document.createElement('div');
-        blocks.className = 'blocks' + (state.merged ? ' merged' : '');
-        w.s.forEach((syl, i) => {
-          const blk = document.createElement('div');
-          blk.className = 'blk';
-          blk.textContent = syl;
-          blk.addEventListener('click', () => speak(syl.toLowerCase()));
-          blocks.appendChild(blk);
-          if (i < w.s.length - 1) {
-            const p = document.createElement('span');
-            p.className = 'plus';
-            p.textContent = '+';
-            blocks.appendChild(p);
-          }
-        });
-        stage.appendChild(blocks);
-        const res = document.createElement('div');
-        res.className = 'result';
-        res.textContent = state.merged ? w.w : '';
-        stage.appendChild(res);
-        app.appendChild(stage);
-
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.innerHTML = `
-          <button class="btn btn-ok" type="button" id="bMerge">🔗 Unir</button>
-          <button class="btn btn-ghost" type="button" id="bSplit">↩️ Separar</button>
-          <button class="btn btn-primary" type="button" id="bSay">🔊 Escuchar</button>`;
-        app.appendChild(row);
-        row.querySelector('#bMerge').addEventListener('click', () => { state.merged = true; render(); speak(w.w.toLowerCase()); });
-        row.querySelector('#bSplit').addEventListener('click', () => { state.merged = false; render(); });
-        row.querySelector('#bSay').addEventListener('click', () => speak(w.w.toLowerCase()));
-      } else if (state.tab === 'juego') {
-        if (!state.game) setupGame();
-        const g = state.game;
-        app.innerHTML = `<h2>Arma la palabra</h2><p class="sub">Toca las sílabas en orden</p>`;
-        const stage = document.createElement('div');
-        stage.className = 'stage';
-        stage.innerHTML = `<div style="font-size:3.5rem">${g.target.e}</div>`;
-        const slots = document.createElement('div');
-        slots.className = 'slots';
-        g.slots.forEach(s => {
-          const d = document.createElement('div');
-          d.className = 'slot' + (s ? ' ok' : '');
-          d.textContent = s || '?';
-          slots.appendChild(d);
-        });
-        stage.appendChild(slots);
-        app.appendChild(stage);
-
-        const opts = document.createElement('div');
-        opts.className = 'opts';
-        g.opts.forEach(o => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'opt';
-          b.textContent = o.v;
-          b.disabled = o.used;
-          b.addEventListener('click', () => {
-            const idx = g.slots.indexOf(null);
-            if (idx === -1) return;
-            speak(o.v.toLowerCase());
-            if (g.target.s[idx] === o.v) {
-              o.used = true; g.slots[idx] = o.v;
-              if (!g.slots.includes(null)) { g.msg = `🎉 ¡Muy bien! ${g.target.w} (+2 ⭐)`; addStars(2); }
-            } else { g.msg = 'Intenta otra sílaba 💪'; }
-            render();
-          });
-          opts.appendChild(b);
-        });
-        app.appendChild(opts);
-
-        const status = document.createElement('div');
-        status.className = 'status';
-        status.textContent = g.msg;
-        app.appendChild(status);
-
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.innerHTML = `<button class="btn btn-primary" type="button" id="bHint">🔊 Pista</button><button class="btn btn-warn" type="button" id="bNext">➡️ Otra</button>`;
-        app.appendChild(row);
-        row.querySelector('#bHint').addEventListener('click', () => speak(g.target.w.toLowerCase()));
-        row.querySelector('#bNext').addEventListener('click', () => { setupGame(); render(); });
-      } else {
-        const isStory = state.tab === 'cuentos';
-        const text = isStory ? STORIES[state.storyIdx].text : l.phrases[state.phraseIdx];
-        const heading = isStory ? STORIES[state.storyIdx].title : `Frases con ${l.label}`;
-        app.innerHTML = `<h2>${heading}</h2><p class="sub">Toca una palabra o usa Leer guiado</p>`;
-        const box = makeWords(text);
-        app.appendChild(box);
-
-        const status = document.createElement('div');
-        status.className = 'status';
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.innerHTML = `
-          <button class="btn btn-primary" type="button" id="bRead">🔊 Leer guiado</button>
-          <button class="btn btn-purple" type="button" id="bMic">🎤 ¡Léelo tú!</button>`;
-        app.appendChild(row);
-        app.appendChild(status);
-
-        row.querySelector('#bRead').addEventListener('click', () => {
-          clearTimeout(state.timer);
-          speak(text);
-          const spans = box.querySelectorAll('.word');
-          let i = 0;
-          const step = () => {
-            spans.forEach(s => s.classList.remove('hi'));
-            if (i < spans.length) {
-              spans[i].classList.add('hi');
-              i++;
-              state.timer = setTimeout(step, state.rate < 0.8 ? 650 : 420);
+        /* Confeti */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            z-index: 9999;
+            pointer-events: none;
+            border-radius: 3px;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0.8;
             }
-          };
-          step();
-        });
+        }
+    </style>
+</head>
+<body class="pb-10 select-none">
 
-        row.querySelector('#bMic').addEventListener('click', () => {
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { status.textContent = 'Usa Chrome en HTTPS para el micrófono.'; return; }
-          const rec = new SR();
-          rec.lang = 'es-CO';
-          status.textContent = '🎤 Escuchando...';
-          rec.onresult = (ev) => {
-            status.textContent = `Escuché: "${ev.results[0][0].transcript}" (+2 ⭐)`;
-            addStars(2);
-          };
-          rec.onerror = () => { status.textContent = 'No se pudo activar el micrófono.'; };
-          rec.start();
-        });
+    <!-- Contenedor principal centrado para móvil y tablet -->
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
 
-        const pager = document.createElement('div');
-        pager.className = 'pager';
-        pager.innerHTML = `<button class="btn btn-ghost" type="button" id="prev">⬅️ Anterior</button><span>${isStory ? `${state.storyIdx+1}/${STORIES.length}` : `${state.phraseIdx+1}/${l.phrases.length}`}</span><button class="btn btn-ghost" type="button" id="next">Siguiente ➡️</button>`;
-        app.appendChild(pager);
-        pager.querySelector('#prev').addEventListener('click', () => {
-          clearTimeout(state.timer);
-          if (isStory) state.storyIdx = (state.storyIdx - 1 + STORIES.length) % STORIES.length;
-          else state.phraseIdx = (state.phraseIdx - 1 + l.phrases.length) % l.phrases.length;
-          render();
-        });
-        pager.querySelector('#next').addEventListener('click', () => {
-          clearTimeout(state.timer);
-          if (isStory) state.storyIdx = (state.storyIdx + 1) % STORIES.length;
-          else state.phraseIdx = (state.phraseIdx + 1) % l.phrases.length;
-          render();
-        });
-      }
-    } catch (e) {
-      showErr('Error al dibujar la app: ' + e.message);
-    }
-  }
+        <!-- Cabecera alegre -->
+        <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-md rounded-b-3xl px-4 py-3 border-b-4 border-amber-300">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-sm">
+                        📖
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-orange-600 leading-none">Mi Cartilla</h1>
+                        <p class="text-xs font-semibold text-sky-600">Método Silábico</p>
+                    </div>
+                </div>
 
-  document.querySelectorAll('#tabs .tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      clearTimeout(state.timer);
-      state.tab = btn.dataset.tab;
-      if (state.tab === 'juego') setupGame();
-      syncTabs(); render();
-    });
-  });
+                <!-- Estrellitas ganadas y control de velocidad -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-amber-100 border-2 border-amber-300 rounded-full px-3 py-1 flex items-center gap-1 font-bold text-amber-700 text-sm shadow-sm">
+                        <span>⭐</span>
+                        <span id="stars-count">0</span>
+                    </div>
+                    <button id="speed-toggle" onclick="toggleSpeed()" class="bg-sky-100 border-2 border-sky-300 text-sky-700 rounded-full px-3 py-1 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+                        <span id="speed-icon">🐢</span>
+                        <span id="speed-label">Despacio</span>
+                    </button>
+                </div>
+            </div>
 
-  document.getElementById('btnPrint').addEventListener('click', () => { syncSheet(); window.print(); });
-  document.getElementById('btnExport').addEventListener('click', exportSheet);
+            <!-- Selector de Niveles (Scroll horizontal táctil) -->
+            <div id="levels-bar" class="flex gap-2 overflow-x-auto no-scrollbar pt-3 pb-1">
+                <!-- Generado dinámicamente con JS -->
+            </div>
+        </header>
 
-  document.getElementById('spdNormal').addEventListener('click', function () {
-    state.rate = 0.95; this.classList.add('active'); document.getElementById('spdSlow').classList.remove('active');
-  });
-  document.getElementById('spdSlow').addEventListener('click', function () {
-    state.rate = 0.6; this.classList.add('active'); document.getElementById('spdNormal').classList.remove('active');
-  });
+        <!-- Pestañas de los 4 Modos Didácticos -->
+        <nav class="px-3 pt-3">
+            <div class="grid grid-cols-4 gap-1.5 bg-white/80 p-1.5 rounded-2xl shadow-sm border-2 border-white">
+                <button onclick="setMode(1)" id="tab-1" class="mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                    <span class="text-lg">🔊</span>
+                    <span>Sílabas</span>
+                </button>
+                <button onclick="setMode(2)" id="tab-2" class="mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                    <span class="text-lg">🧩</span>
+                    <span>Une</span>
+                </button>
+                <button onclick="setMode(3)" id="tab-3" class="mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                    <span class="text-lg">🎮</span>
+                    <span>Juego</span>
+                </button>
+                <button onclick="setMode(4)" id="tab-4" class="mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                    <span class="text-lg">📚</span>
+                    <span>Frases</span>
+                </button>
+            </div>
+        </nav>
 
-  renderStrip();
-  render();
-})();
-</script>
+        <!-- Título del nivel actual -->
+        <div class="px-4 pt-3 pb-1 text-center">
+            <h2 id="level-title" class="text-lg font-bold text-slate-700 bg-white/70 inline-block px-4 py-1 rounded-full shadow-sm">
+                Nivel 1: M y Vocales
+            </h2>
+        </div>
+
+        <!-- Área de Contenido Dinámico -->
+        <main id="app-content" class="flex-1 px-4 py-3 flex flex-col justify-center">
+            <!-- El contenido de cada modo se renderiza aquí -->
+        </main>
+
+        <!-- Mensaje flotante no bloqueante (sin alert) -->
+        <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center">
+            Mensaje
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATOS EDUCATIVOS (ESTILO CARTILLA NACHO)
+        //    VOCALES + ABECEDARIO COMPLETO (A - Z + Ñ)
+        // ==========================================
+        const levelsData = [
+            {
+                id: "Vocales",
+                short: "A-U",
+                title: "Las Vocales: A, E, I, O, U",
+                color: "from-amber-400 to-orange-500",
+                isVowels: true,
+                syllables: ["a", "e", "i", "o", "u"],
+                vowelExamples: [
+                    { syl: "a", word: "Avión", emoji: "✈️" },
+                    { syl: "e", word: "Elefante", emoji: "🐘" },
+                    { syl: "i", word: "Iguana", emoji: "🦎" },
+                    { syl: "o", word: "Oso", emoji: "🐻" },
+                    { syl: "u", word: "Uva", emoji: "🍇" }
+                ],
+                words: [
+                    { word: "oso", syllables: ["o", "so"], emoji: "🐻" },
+                    { word: "uva", syllables: ["u", "va"], emoji: "🍇" },
+                    { word: "ala", syllables: ["a", "la"], emoji: "🪽" },
+                    { word: "ojo", syllables: ["o", "jo"], emoji: "👁️" },
+                    { word: "uno", syllables: ["u", "no"], emoji: "1️⃣" }
+                ],
+                sentences: [
+                    { text: "El oso come uva", emoji: "🐻🍇" },
+                    { text: "El avión vuela alto", emoji: "✈️" },
+                    { text: "La iguana mira el sol", emoji: "🦎☀️" }
+                ]
+            },
+            {
+                id: "B",
+                short: "B",
+                title: "Letra B b",
+                color: "from-sky-400 to-blue-500",
+                syllables: ["ba", "be", "bi", "bo", "bu"],
+                words: [
+                    { word: "bola", syllables: ["bo", "la"], emoji: "⚽" },
+                    { word: "bebé", syllables: ["be", "bé"], emoji: "👶" },
+                    { word: "bota", syllables: ["bo", "ta"], emoji: "👢" },
+                    { word: "burro", syllables: ["bu", "rro"], emoji: "🫏" }
+                ],
+                sentences: [
+                    { text: "El bebé tiene una bola", emoji: "👶⚽" },
+                    { text: "Mi bota es bonita", emoji: "👢" },
+                    { text: "El burro bebe agua", emoji: "🫏💧" }
+                ]
+            },
+            {
+                id: "C",
+                short: "C",
+                title: "Letra C c",
+                color: "from-rose-400 to-pink-500",
+                syllables: ["ca", "co", "cu", "ce", "ci"],
+                words: [
+                    { word: "casa", syllables: ["ca", "sa"], emoji: "🏠" },
+                    { word: "cama", syllables: ["ca", "ma"], emoji: "🛏️" },
+                    { word: "copa", syllables: ["co", "pa"], emoji: "🏆" },
+                    { word: "cuna", syllables: ["cu", "na"], emoji: "👶" },
+                    { word: "cine", syllables: ["ci", "ne"], emoji: "🎬" }
+                ],
+                sentences: [
+                    { text: "Mi casa tiene una cama", emoji: "🏠🛏️" },
+                    { text: "El bebé duerme en la cuna", emoji: "👶" },
+                    { text: "Vamos al cine hoy", emoji: "🎬" }
+                ]
+            },
+            {
+                id: "D",
+                short: "D",
+                title: "Letra D d",
+                color: "from-emerald-400 to-teal-500",
+                syllables: ["da", "de", "di", "do", "du"],
+                words: [
+                    { word: "dado", syllables: ["da", "do"], emoji: "🎲" },
+                    { word: "dedo", syllables: ["de", "do"], emoji: "👆" },
+                    { word: "dona", syllables: ["do", "na"], emoji: "🍩" },
+                    { word: "delfín", syllables: ["del", "fín"], emoji: "🐬" }
+                ],
+                sentences: [
+                    { text: "Tira el dado verde", emoji: "🎲" },
+                    { text: "El delfín nada feliz", emoji: "🐬" },
+                    { text: "Esa dona es dulce", emoji: "🍩" }
+                ]
+            },
+            {
+                id: "F",
+                short: "F",
+                title: "Letra F f",
+                color: "from-fuchsia-400 to-purple-500",
+                syllables: ["fa", "fe", "fi", "fo", "fu"],
+                words: [
+                    { word: "foca", syllables: ["fo", "ca"], emoji: "🦭" },
+                    { word: "foco", syllables: ["fo", "co"], emoji: "💡" },
+                    { word: "fuego", syllables: ["fue", "go"], emoji: "🔥" },
+                    { word: "falda", syllables: ["fal", "da"], emoji: "👗" }
+                ],
+                sentences: [
+                    { text: "La foca juega con la bola", emoji: "🦭⚽" },
+                    { text: "El foco da mucha luz", emoji: "💡" },
+                    { text: "La falda es linda", emoji: "👗" }
+                ]
+            },
+            {
+                id: "G",
+                short: "G",
+                title: "Letra G g",
+                color: "from-lime-500 to-emerald-600",
+                syllables: ["ga", "go", "gu", "ge", "gi"],
+                words: [
+                    { word: "gato", syllables: ["ga", "to"], emoji: "🐱" },
+                    { word: "gota", syllables: ["go", "ta"], emoji: "💧" },
+                    { word: "gusano", syllables: ["gu", "sa", "no"], emoji: "🐛" },
+                    { word: "girasol", syllables: ["gi", "ra", "sol"], emoji: "🌻" }
+                ],
+                sentences: [
+                    { text: "El gato toma leche", emoji: "🐱🥛" },
+                    { text: "El gusano camina lento", emoji: "🐛" },
+                    { text: "El girasol mira al sol", emoji: "🌻☀️" }
+                ]
+            },
+            {
+                id: "H",
+                short: "H",
+                title: "Letra H h (muda)",
+                color: "from-cyan-400 to-sky-500",
+                syllables: ["ha", "he", "hi", "ho", "hu"],
+                words: [
+                    { word: "helado", syllables: ["he", "la", "do"], emoji: "🍦" },
+                    { word: "hilo", syllables: ["hi", "lo"], emoji: "🧵" },
+                    { word: "hoja", syllables: ["ho", "ja"], emoji: "🍃" },
+                    { word: "huevo", syllables: ["hue", "vo"], emoji: "🥚" }
+                ],
+                sentences: [
+                    { text: "Me gusta el helado frío", emoji: "🍦" },
+                    { text: "La hoja cae del árbol", emoji: "🍃🌳" },
+                    { text: "El huevo está listo", emoji: "🥚" }
+                ]
+            },
+            {
+                id: "J",
+                short: "J",
+                title: "Letra J j",
+                color: "from-orange-400 to-red-500",
+                syllables: ["ja", "je", "ji", "jo", "ju"],
+                words: [
+                    { word: "jabón", syllables: ["ja", "bón"], emoji: "🧼" },
+                    { word: "jirafa", syllables: ["ji", "ra", "fa"], emoji: "🦒" },
+                    { word: "jugo", syllables: ["ju", "go"], emoji: "🧃" },
+                    { word: "jefe", syllables: ["je", "fe"], emoji: "👨‍💼" }
+                ],
+                sentences: [
+                    { text: "La jirafa es muy alta", emoji: "🦒" },
+                    { text: "Uso agua y jabón", emoji: "💧🧼" },
+                    { text: "Tomo jugo de naranja", emoji: "🧃🍊" }
+                ]
+            },
+            {
+                id: "K",
+                short: "K",
+                title: "Letra K k",
+                color: "from-teal-400 to-cyan-600",
+                syllables: ["ka", "ke", "ki", "ko", "ku"],
+                words: [
+                    { word: "kiwi", syllables: ["ki", "wi"], emoji: "🥝" },
+                    { word: "koala", syllables: ["ko", "a", "la"], emoji: "🐨" },
+                    { word: "karate", syllables: ["ka", "ra", "te"], emoji: "🥋" },
+                    { word: "kilo", syllables: ["ki", "lo"], emoji: "⚖️" }
+                ],
+                sentences: [
+                    { text: "El koala come hojas", emoji: "🐨🍃" },
+                    { text: "El kiwi es verde y rico", emoji: "🥝" },
+                    { text: "Kiko practica karate", emoji: "🥋" }
+                ]
+            },
+            {
+                id: "L",
+                short: "L",
+                title: "Letra L l",
+                color: "from-amber-400 to-yellow-500",
+                syllables: ["la", "le", "li", "lo", "lu"],
+                words: [
+                    { word: "luna", syllables: ["lu", "na"], emoji: "🌙" },
+                    { word: "lupa", syllables: ["lu", "pa"], emoji: "🔍" },
+                    { word: "león", syllables: ["le", "ón"], emoji: "🦁" },
+                    { word: "lobo", syllables: ["lo", "bo"], emoji: "🐺" }
+                ],
+                sentences: [
+                    { text: "Lola mira la luna", emoji: "🌙" },
+                    { text: "El león ruge fuerte", emoji: "🦁" },
+                    { text: "Usa la lupa para ver", emoji: "🔍" }
+                ]
+            },
+            {
+                id: "M",
+                short: "M",
+                title: "Letra M m",
+                color: "from-pink-400 to-rose-500",
+                syllables: ["ma", "me", "mi", "mo", "mu"],
+                words: [
+                    { word: "mamá", syllables: ["ma", "má"], emoji: "👩" },
+                    { word: "mano", syllables: ["ma", "no"], emoji: "✋" },
+                    { word: "mesa", syllables: ["me", "sa"], emoji: "🪑" },
+                    { word: "mono", syllables: ["mo", "no"], emoji: "🐵" }
+                ],
+                sentences: [
+                    { text: "Mi mamá me ama", emoji: "👩❤️👧" },
+                    { text: "El mono come banano", emoji: "🐵🍌" },
+                    { text: "La mesa está limpia", emoji: "🪑" }
+                ]
+            },
+            {
+                id: "N",
+                short: "N",
+                title: "Letra N n",
+                color: "from-indigo-400 to-blue-500",
+                syllables: ["na", "ne", "ni", "no", "nu"],
+                words: [
+                    { word: "nido", syllables: ["ni", "do"], emoji: "🪺" },
+                    { word: "nube", syllables: ["nu", "be"], emoji: "☁️" },
+                    { word: "nene", syllables: ["ne", "ne"], emoji: "👶" },
+                    { word: "noche", syllables: ["no", "che"], emoji: "🌃" }
+                ],
+                sentences: [
+                    { text: "La nube es blanca", emoji: "☁️" },
+                    { text: "El ave tiene un nido", emoji: "🐦🪺" },
+                    { text: "Ya llegó la noche", emoji: "🌃" }
+                ]
+            },
+            {
+                id: "Ñ",
+                short: "Ñ",
+                title: "Letra Ñ ñ",
+                color: "from-purple-400 to-fuchsia-500",
+                syllables: ["ña", "ñe", "ñi", "ño", "ñu"],
+                words: [
+                    { word: "piña", syllables: ["pi", "ña"], emoji: "🍍" },
+                    { word: "niña", syllables: ["ni", "ña"], emoji: "👧" },
+                    { word: "moño", syllables: ["mo", "ño"], emoji: "🎀" },
+                    { word: "araña", syllables: ["a", "ra", "ña"], emoji: "🕷️" }
+                ],
+                sentences: [
+                    { text: "La niña come piña", emoji: "👧🍍" },
+                    { text: "El moño es rosado", emoji: "🎀" },
+                    { text: "La araña teje su red", emoji: "🕷️" }
+                ]
+            },
+            {
+                id: "P",
+                short: "P",
+                title: "Letra P p",
+                color: "from-sky-400 to-cyan-500",
+                syllables: ["pa", "pe", "pi", "po", "pu"],
+                words: [
+                    { word: "papá", syllables: ["pa", "pá"], emoji: "👨" },
+                    { word: "pato", syllables: ["pa", "to"], emoji: "🦆" },
+                    { word: "pera", syllables: ["pe", "ra"], emoji: "🍐" },
+                    { word: "puma", syllables: ["pu", "ma"], emoji: "🐆" }
+                ],
+                sentences: [
+                    { text: "Mi papá me ama", emoji: "👨❤️👧" },
+                    { text: "El pato nada en el lago", emoji: "🦆" },
+                    { text: "Pepe come una pera", emoji: "🍐" }
+                ]
+            },
+            {
+                id: "Q",
+                short: "Q",
+                title: "Letra Q q",
+                color: "from-yellow-400 to-amber-500",
+                syllables: ["que", "qui"],
+                words: [
+                    { word: "queso", syllables: ["que", "so"], emoji: "🧀" },
+                    { word: "quince", syllables: ["quin", "ce"], emoji: "1️⃣5️⃣" },
+                    { word: "paquete", syllables: ["pa", "que", "te"], emoji: "📦" },
+                    { word: "bosque", syllables: ["bos", "que"], emoji: "🌲" }
+                ],
+                sentences: [
+                    { text: "El ratón come queso", emoji: "🐭🧀" },
+                    { text: "Llegó un paquete hoy", emoji: "📦" },
+                    { text: "El bosque tiene árboles", emoji: "🌲" }
+                ]
+            },
+            {
+                id: "R",
+                short: "R",
+                title: "Letra R r",
+                color: "from-red-400 to-rose-500",
+                syllables: ["ra", "re", "ri", "ro", "ru"],
+                words: [
+                    { word: "rana", syllables: ["ra", "na"], emoji: "🐸" },
+                    { word: "rosa", syllables: ["ro", "sa"], emoji: "🌹" },
+                    { word: "ratón", syllables: ["ra", "tón"], emoji: "🐭" },
+                    { word: "rueda", syllables: ["rue", "da"], emoji: "🛞" }
+                ],
+                sentences: [
+                    { text: "La rana salta alto", emoji: "🐸" },
+                    { text: "La rosa huele muy bien", emoji: "🌹" },
+                    { text: "El ratón corre rápido", emoji: "🐭" }
+                ]
+            },
+            {
+                id: "S",
+                short: "S",
+                title: "Letra S s",
+                color: "from-emerald-400 to-green-500",
+                syllables: ["sa", "se", "si", "so", "su"],
+                words: [
+                    { word: "sapo", syllables: ["sa", "po"], emoji: "🐸" },
+                    { word: "sopa", syllables: ["so", "pa"], emoji: "🍲" },
+                    { word: "silla", syllables: ["si", "lla"], emoji: "🪑" },
+                    { word: "suma", syllables: ["su", "ma"], emoji: "➕" }
+                ],
+                sentences: [
+                    { text: "Ese sapo se asoma", emoji: "🐸" },
+                    { text: "Mi mamá hace sopa", emoji: "🍲" },
+                    { text: "El sol sale temprano", emoji: "☀️" }
+                ]
+            },
+            {
+                id: "T",
+                short: "T",
+                title: "Letra T t",
+                color: "from-orange-400 to-amber-500",
+                syllables: ["ta", "te", "ti", "to", "tu"],
+                words: [
+                    { word: "taza", syllables: ["ta", "za"], emoji: "☕" },
+                    { word: "tomate", syllables: ["to", "ma", "te"], emoji: "🍅" },
+                    { word: "tigre", syllables: ["ti", "gre"], emoji: "🐯" },
+                    { word: "túnel", syllables: ["tú", "nel"], emoji: "🚇" }
+                ],
+                sentences: [
+                    { text: "El tomate es rojo", emoji: "🍅" },
+                    { text: "El tigre camina suave", emoji: "🐯" },
+                    { text: "La taza está llena", emoji: "☕" }
+                ]
+            },
+            {
+                id: "V",
+                short: "V",
+                title: "Letra V v",
+                color: "from-violet-400 to-purple-500",
+                syllables: ["va", "ve", "vi", "vo", "vu"],
+                words: [
+                    { word: "vaca", syllables: ["va", "ca"], emoji: "🐄" },
+                    { word: "vela", syllables: ["ve", "la"], emoji: "🕯️" },
+                    { word: "vaso", syllables: ["va", "so"], emoji: "🥛" },
+                    { word: "volcán", syllables: ["vol", "cán"], emoji: "🌋" }
+                ],
+                sentences: [
+                    { text: "La vaca da leche", emoji: "🐄🥛" },
+                    { text: "La vela da luz", emoji: "🕯️" },
+                    { text: "Tomo agua en mi vaso", emoji: "💧" }
+                ]
+            },
+            {
+                id: "W",
+                short: "W",
+                title: "Letra W w",
+                color: "from-blue-400 to-indigo-500",
+                syllables: ["wa", "we", "wi", "wo", "wu"],
+                words: [
+                    { word: "waffle", syllables: ["waf", "fle"], emoji: "🧇" },
+                    { word: "web", syllables: ["web"], emoji: "🌐" },
+                    { word: "kiwi", syllables: ["ki", "wi"], emoji: "🥝" },
+                    { word: "wifi", syllables: ["wi", "fi"], emoji: "📶" }
+                ],
+                sentences: [
+                    { text: "El waffle tiene miel", emoji: "🧇🍯" },
+                    { text: "Me gusta comer kiwi", emoji: "🥝" },
+                    { text: "La casa tiene wifi", emoji: "📶" }
+                ]
+            },
+            {
+                id: "X",
+                short: "X",
+                title: "Letra X x",
+                color: "from-teal-400 to-emerald-500",
+                syllables: ["xa", "xe", "xi", "xo", "xu"],
+                words: [
+                    { word: "xilófono", syllables: ["xi", "ló", "fo", "no"], emoji: "🎶" },
+                    { word: "taxi", syllables: ["ta", "xi"], emoji: "🚕" },
+                    { word: "boxeo", syllables: ["bo", "xe", "o"], emoji: "🥊" },
+                    { word: "éxito", syllables: ["é", "xi", "to"], emoji: "🏆" }
+                ],
+                sentences: [
+                    { text: "Toco el xilófono alegre", emoji: "🎶" },
+                    { text: "El taxi es amarillo", emoji: "🚕" },
+                    { text: "Tendrás mucho éxito", emoji: "🏆" }
+                ]
+            },
+            {
+                id: "Y",
+                short: "Y",
+                title: "Letra Y y",
+                color: "from-amber-500 to-orange-500",
+                syllables: ["ya", "ye", "yi", "yo", "yu"],
+                words: [
+                    { word: "yoyo", syllables: ["yo", "yo"], emoji: "🪀" },
+                    { word: "yema", syllables: ["ye", "ma"], emoji: "🥚" },
+                    { word: "yate", syllables: ["ya", "te"], emoji: "🛥️" },
+                    { word: "yoga", syllables: ["yo", "ga"], emoji: "🧘‍♀️" }
+                ],
+                sentences: [
+                    { text: "Juego con mi yoyo", emoji: "🪀" },
+                    { text: "El yate navega el mar", emoji: "🛥️🌊" },
+                    { text: "La yema es amarilla", emoji: "🥚" }
+                ]
+            },
+            {
+                id: "Z",
+                short: "Z",
+                title: "Letra Z z",
+                color: "from-pink-500 to-rose-600",
+                syllables: ["za", "ze", "zi", "zo", "zu"],
+                words: [
+                    { word: "zapato", syllables: ["za", "pa", "to"], emoji: "👟" },
+                    { word: "zorro", syllables: ["zo", "rro"], emoji: "🦊" },
+                    { word: "zumo", syllables: ["zu", "mo"], emoji: "🧃" },
+                    { word: "taza", syllables: ["ta", "za"], emoji: "☕" }
+                ],
+                sentences: [
+                    { text: "Mi zapato es azul", emoji: "👟" },
+                    { text: "El zorro es astuto", emoji: "🦊" },
+                    { text: "Bebo zumo de uva", emoji: "🧃🍇" }
+                ]
+            }
+        ];
+
+        // Paleta de colores para sílabas alternas
+        const syllableColors = [
+            "bg-rose-400 text-white border-rose-600",
+            "bg-sky-400 text-white border-sky-600",
+            "bg-emerald-400 text-white border-emerald-600",
+            "bg-amber-400 text-white border-amber-600",
+            "bg-violet-400 text-white border-violet-600"
+        ];
+
+        // ==========================================
+        // 2. ESTADO GLOBAL DE LA APLICACIÓN
+        // ==========================================
+        let currentLevelIdx = 0;
+        let currentMode = 1; // 1: Sílabas, 2: Une, 3: Juego, 4: Frases
+        let slowMode = true; // Por defecto despacio para aprender mejor
+        let stars = parseInt(localStorage.getItem('nacho_stars') || '0', 10);
+
+        // Estado Modo 2 (Une)
+        let currentWordIdx = 0;
+        let isMerged = false;
+
+        // Estado Modo 3 (Juego)
+        let gameWordIdx = 0;
+        let gameSelected = [];
+        let gamePool = [];
+
+        // Estado Modo 4 (Frases)
+        let currentSentenceIdx = 0;
+
+        // ==========================================
+        // 3. SÍNTESIS DE VOZ (WEB SPEECH API)
+        // ==========================================
+        let spanishVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            // Prioridad: es-CO -> es-US -> es-MX -> es-ES -> cualquier 'es'
+            spanishVoice =
+                voices.find(v => v.lang.toLowerCase() === 'es-co') ||
+                voices.find(v => v.lang.toLowerCase() === 'es-us') ||
+                voices.find(v => v.lang.toLowerCase() === 'es-mx') ||
+                voices.find(v => v.lang.toLowerCase() === 'es-es') ||
+                voices.find(v => v.lang.toLowerCase().startsWith('es'));
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speak(text, rateOverride = null, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Tu navegador no soporta voz");
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (spanishVoice) utterance.voice = spanishVoice;
+            utterance.lang = spanishVoice ? spanishVoice.lang : 'es-CO';
+            utterance.rate = rateOverride !== null ? rateOverride : (slowMode ? 0.6 : 0.95);
+            utterance.pitch = 1.1; // Un poquito más alegre para niños
+            utterance.onend = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakSequence(items, delayMs = 350, finalCallback = null) {
+            let idx = 0;
+            function next() {
+                if (idx >= items.length) {
+                    if (finalCallback) finalCallback();
+                    return;
+                }
+                const item = items[idx++];
+                if (item.onStart) item.onStart();
+                speak(item.text, item.rate || null, () => {
+                    setTimeout(next, item.delay !== undefined ? item.delay : delayMs);
+                });
+            }
+            next();
+        }
+
+        function toggleSpeed() {
+            slowMode = !slowMode;
+            const icon = document.getElementById('speed-icon');
+            const label = document.getElementById('speed-label');
+            if (slowMode) {
+                icon.textContent = "🐢";
+                label.textContent = "Despacio";
+                speak("Modo despacio", 0.75);
+            } else {
+                icon.textContent = "🐰";
+                label.textContent = "Normal";
+                speak("Modo normal", 1.0);
+            }
+        }
+
+        // ==========================================
+        // 4. EFECTOS DE SONIDO (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.15, type = 'sine', delay = 0) {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 0.15, 'triangle', 0);    // Do
+            playTone(659.25, 0.15, 'triangle', 0.12); // Mi
+            playTone(783.99, 0.2, 'triangle', 0.24);  // Sol
+            playTone(1046.5, 0.35, 'triangle', 0.36); // Do alto
+        }
+
+        function playErrorSound() {
+            playTone(220, 0.2, 'sawtooth', 0);
+            playTone(180, 0.25, 'sawtooth', 0.15);
+        }
+
+        function vibrate(ms = 30) {
+            if (navigator.vibrate) navigator.vibrate(ms);
+        }
+
+        // ==========================================
+        // 5. UTILIDADES VISUALES (CONFETI, TOAST)
+        // ==========================================
+        function launchConfetti() {
+            const colors = ['#f43f5e', '#38bdf8', '#fbbf24', '#34d399', '#a78bfa'];
+            for (let i = 0; i < 36; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                conf.style.transform = `scale(${Math.random() * 0.7 + 0.6})`;
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 3200);
+            }
+        }
+
+        function addStar() {
+            stars++;
+            localStorage.setItem('nacho_stars', stars);
+            const el = document.getElementById('stars-count');
+            el.textContent = stars;
+            el.parentElement.classList.add('animate-pop');
+            setTimeout(() => el.parentElement.classList.remove('animate-pop'), 400);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 1800);
+        }
+
+        // ==========================================
+        // 6. NAVEGACIÓN DE NIVELES Y MODOS
+        // ==========================================
+        function renderLevelsBar() {
+            const bar = document.getElementById('levels-bar');
+            bar.innerHTML = levelsData.map((lvl, idx) => {
+                const active = idx === currentLevelIdx;
+                return `
+                    <button onclick="selectLevel(${idx})"
+                        class="flex-shrink-0 px-3.5 py-1.5 rounded-2xl font-bold text-sm transition-all border-2
+                        ${active 
+                            ? `bg-gradient-to-r ${lvl.color} text-white border-white shadow-md scale-105` 
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                        ${lvl.isVowels ? 'Vocales' : lvl.short}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectLevel(idx) {
+            currentLevelIdx = idx;
+            currentWordIdx = 0;
+            isMerged = false;
+            gameWordIdx = 0;
+            currentSentenceIdx = 0;
+            renderLevelsBar();
+            document.getElementById('level-title').textContent = levelsData[idx].title;
+            setupGameWord();
+            renderContent();
+            vibrate(25);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-tab').forEach((btn, i) => {
+                if (i + 1 === mode) {
+                    btn.className = "mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm";
+                } else {
+                    btn.className = "mode-tab py-2 px-1 rounded-xl text-xs font-bold flex flex-col items-center gap-0.5 transition text-slate-600 hover:bg-slate-100";
+                }
+            });
+            if (mode === 3) setupGameWord();
+            renderContent();
+            vibrate(20);
+        }
+
+        function renderContent() {
+            const container = document.getElementById('app-content');
+            const level = levelsData[currentLevelIdx];
+
+            if (currentMode === 1) renderModeSyllables(container, level);
+            else if (currentMode === 2) renderModeMerge(container, level);
+            else if (currentMode === 3) renderModeGame(container, level);
+            else if (currentMode === 4) renderModeSentences(container, level);
+        }
+
+        // ==========================================
+        // MODO 1: APRENDE Y ESCUCHA (SÍLABAS)
+        // ==========================================
+        function renderModeSyllables(container, level) {
+            let cardsHtml = '';
+            if (level.isVowels && level.vowelExamples) {
+                cardsHtml = level.vowelExamples.map((item, i) => {
+                    const colorClass = syllableColors[i % syllableColors.length];
+                    return `
+                        <button onclick="tapSyllable(this, '${item.syl} de ${item.word}')"
+                            class="btn-3d ${colorClass} rounded-3xl h-32 flex flex-col items-center justify-center border-b-4 active:scale-95 transition">
+                            <div class="flex items-center gap-2">
+                                <span class="text-5xl font-bold">${item.syl.toUpperCase()}</span>
+                                <span class="text-4xl">${item.emoji}</span>
+                            </div>
+                            <span class="text-sm font-bold opacity-95 mt-1">${item.word}</span>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                cardsHtml = level.syllables.map((syl, i) => {
+                    const colorClass = syllableColors[i % syllableColors.length];
+                    return `
+                        <button onclick="tapSyllable(this, '${syl}')"
+                            class="btn-3d ${colorClass} rounded-3xl h-28 sm:h-32 flex flex-col items-center justify-center border-b-4 active:scale-95 transition">
+                            <span class="text-5xl font-bold tracking-wide">${syl.toUpperCase()}</span>
+                            <span class="text-lg font-semibold opacity-90 -mt-1">${syl}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = `
+                <div class="text-center mb-4">
+                    <p class="text-slate-600 font-semibold text-base">
+                        ${level.isVowels ? 'Toca cada vocal para escuchar su sonido y ejemplo 👇' : 'Toca cada sílaba para escuchar cómo suena 👇'}
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    ${cardsHtml}
+                </div>
+                <div class="mt-6 text-center">
+                    <button onclick="readAllSyllables()" class="btn-3d bg-white text-orange-600 border-2 border-orange-300 font-bold text-lg px-6 py-3 rounded-full inline-flex items-center gap-2">
+                        <span>🔊</span> Escuchar todas
+                    </button>
+                </div>
+            `;
+        }
+
+        function tapSyllable(el, syl) {
+            vibrate(35);
+            el.classList.remove('animate-pop');
+            void el.offsetWidth;
+            el.classList.add('animate-pop');
+            speak(syl);
+        }
+
+        function readAllSyllables() {
+            const level = levelsData[currentLevelIdx];
+            const seq = level.syllables.map(s => ({ text: s, delay: 300 }));
+            speakSequence(seq);
+        }
+
+        // ==========================================
+        // MODO 2: UNE LAS SÍLABAS (FUSIÓN VISUAL)
+        // ==========================================
+        function renderModeMerge(container, level) {
+            const wObj = level.words[currentWordIdx];
+            const blocksHtml = wObj.syllables.map((syl, i) => {
+                const colorClass = syllableColors[i % syllableColors.length];
+                const plus = i < wObj.syllables.length - 1
+                    ? `<span class="plus-sign text-3xl font-bold text-amber-500 mx-2">+</span>`
+                    : '';
+                return `
+                    <div id="merge-syl-${i}" onclick="speak('${syl}')"
+                        class="syllable-block ${colorClass} px-5 py-4 rounded-2xl text-4xl font-bold border-b-4 cursor-pointer active:scale-95">
+                        ${syl.toUpperCase()}
+                    </div>
+                    ${plus}
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-3xl p-5 shadow-lg border-2 border-white text-center">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-slate-400">Palabra ${currentWordIdx + 1} de ${level.words.length}</span>
+                        <button onclick="speak('${wObj.word}')" class="bg-sky-100 text-sky-600 p-2 rounded-full text-sm font-bold">🔊</button>
+                    </div>
+
+                    <!-- Emoji grande y claro -->
+                    <div class="text-8xl my-4 animate-pop cursor-pointer" onclick="speak('${wObj.word}')">
+                        ${wObj.emoji}
+                    </div>
+
+                    <!-- Bloques de sílabas -->
+                    <div id="merge-stage" class="flex items-center justify-center my-6 min-h-[84px] ${isMerged ? 'merged' : ''}">
+                        ${blocksHtml}
+                    </div>
+
+                    <!-- Botón mágico de Unir y Leer -->
+                    <button onclick="triggerMergeAndRead()" class="btn-3d w-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold text-xl py-4 rounded-2xl flex items-center justify-center gap-2 mb-4">
+                        <span>✨</span> ${isMerged ? 'Volver a leer' : '¡Unir y Leer!'}
+                    </button>
+
+                    <!-- Controles Anterior / Siguiente -->
+                    <div class="flex justify-between gap-3">
+                        <button onclick="prevMergeWord()" class="btn-3d flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl">
+                            ⬅ Anterior
+                        </button>
+                        <button onclick="nextMergeWord()" class="btn-3d flex-1 bg-amber-400 text-white font-bold py-3 rounded-2xl">
+                            Siguiente ➡
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function triggerMergeAndRead() {
+            const level = levelsData[currentLevelIdx];
+            const wObj = level.words[currentWordIdx];
+            const stage = document.getElementById('merge-stage');
+            
+            isMerged = false;
+            stage.classList.remove('merged');
+            vibrate(30);
+
+            const seq = [];
+            // Leer cada sílaba por separado resaltándola
+            wObj.syllables.forEach((syl, i) => {
+                seq.push({
+                    text: syl,
+                    rate: 0.65,
+                    delay: 250,
+                    onStart: () => {
+                        document.querySelectorAll('.syllable-block').forEach(b => b.classList.remove('reading-active'));
+                        const el = document.getElementById(`merge-syl-${i}`);
+                        if (el) el.classList.add('reading-active');
+                    }
+                });
+            });
+
+            // Luego juntar visualmente y leer la palabra completa
+            seq.push({
+                text: wObj.word,
+                rate: slowMode ? 0.75 : 0.95,
+                delay: 0,
+                onStart: () => {
+                    document.querySelectorAll('.syllable-block').forEach(b => b.classList.remove('reading-active'));
+                    isMerged = true;
+                    stage.classList.add('merged');
+                    playTone(660, 0.15, 'triangle');
+                }
+            });
+
+            speakSequence(seq);
+        }
+
+        function nextMergeWord() {
+            const level = levelsData[currentLevelIdx];
+            currentWordIdx = (currentWordIdx + 1) % level.words.length;
+            isMerged = false;
+            renderContent();
+        }
+
+        function prevMergeWord() {
+            const level = levelsData[currentLevelIdx];
+            currentWordIdx = (currentWordIdx - 1 + level.words.length) % level.words.length;
+            isMerged = false;
+            renderContent();
+        }
+
+        // ==========================================
+        // MODO 3: JUEGO (ARMA LA PALABRA)
+        // ==========================================
+        function setupGameWord() {
+            const level = levelsData[currentLevelIdx];
+            const wObj = level.words[gameWordIdx];
+            gameSelected = [];
+            // Creamos las fichas correctas + 2 distractoras del mismo nivel
+            let pool = [...wObj.syllables];
+            const extras = level.syllables.filter(s => !wObj.syllables.includes(s));
+            extras.sort(() => Math.random() - 0.5);
+            pool = pool.concat(extras.slice(0, 2));
+            // Mezclar el pool
+            gamePool = pool.map((syl, id) => ({ id, syl, used: false })).sort(() => Math.random() - 0.5);
+        }
+
+        function renderModeGame(container, level) {
+            const wObj = level.words[gameWordIdx];
+
+            // Espacios donde se arma la palabra
+            const slotsHtml = wObj.syllables.map((_, i) => {
+                const chosen = gameSelected[i];
+                if (chosen) {
+                    const colorClass = syllableColors[i % syllableColors.length];
+                    return `
+                        <div class="${colorClass} px-5 py-3 rounded-2xl text-3xl font-bold border-b-4 animate-pop">
+                            ${chosen.syl.toUpperCase()}
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="border-4 border-dashed border-slate-300 bg-slate-50 w-20 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-slate-300">
+                        ?
+                    </div>
+                `;
+            }).join('');
+
+            // Fichas disponibles para tocar
+            const poolHtml = gamePool.map(item => `
+                <button onclick="pickGameSyllable(${item.id})" ${item.used ? 'disabled' : ''}
+                    class="btn-3d px-5 py-3 rounded-2xl text-3xl font-bold border-2 transition
+                    ${item.used 
+                        ? 'bg-slate-200 text-slate-400 border-slate-200 opacity-40 shadow-none' 
+                        : 'bg-white text-slate-800 border-sky-300 active:scale-95'}">
+                    ${item.syl.toUpperCase()}
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-3xl p-5 shadow-lg border-2 border-white text-center">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-slate-400">Arma la palabra</span>
+                        <button onclick="speak('${wObj.word}')" class="bg-sky-100 text-sky-600 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
+                            🔊 Escuchar
+                        </button>
+                    </div>
+
+                    <div class="text-8xl my-3 cursor-pointer" onclick="speak('${wObj.word}')">${wObj.emoji}</div>
+
+                    <!-- Casillas objetivo -->
+                    <div id="game-slots" class="flex items-center justify-center gap-2 my-5 flex-wrap min-h-[70px]">
+                        ${slotsHtml}
+                    </div>
+
+                    <!-- Pool de sílabas -->
+                    <p class="text-sm font-semibold text-slate-500 mb-3">Toca las sílabas en orden:</p>
+                    <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+                        ${poolHtml}
+                    </div>
+
+                    <button onclick="resetCurrentGameWord()" class="text-sm font-bold text-orange-500 underline mt-1">
+                        🔄 Reiniciar palabra
+                    </button>
+                </div>
+            `;
+        }
+
+        function pickGameSyllable(id) {
+            const level = levelsData[currentLevelIdx];
+            const wObj = level.words[gameWordIdx];
+            const item = gamePool.find(x => x.id === id);
+            if (!item || item.used) return;
+
+            const expectedSyl = wObj.syllables[gameSelected.length];
+            speak(item.syl);
+
+            if (item.syl.toLowerCase() === expectedSyl.toLowerCase()) {
+                // ¡Correcto!
+                item.used = true;
+                gameSelected.push(item);
+                vibrate(30);
+                renderContent();
+
+                if (gameSelected.length === wObj.syllables.length) {
+                    // Completó la palabra
+                    setTimeout(() => {
+                        playSuccessSound();
+                        launchConfetti();
+                        addStar();
+                        speak(`¡Excelente! ${wObj.word}`);
+                        showToast(`¡Muy bien! ${wObj.word.toUpperCase()} ⭐`);
+
+                        setTimeout(() => {
+                            gameWordIdx = (gameWordIdx + 1) % level.words.length;
+                            setupGameWord();
+                            renderContent();
+                        }, 2000);
+                    }, 350);
+                }
+            } else {
+                // Incorrecto
+                playErrorSound();
+                vibrate([40, 40, 40]);
+                const slots = document.getElementById('game-slots');
+                slots.classList.add('animate-shake');
+                setTimeout(() => slots.classList.remove('animate-shake'), 400);
+                showToast("Intenta con otra sílaba 💪");
+            }
+        }
+
+        function resetCurrentGameWord() {
+            setupGameWord();
+            renderContent();
+        }
+
+        // ==========================================
+        // MODO 4: PEQUEÑAS ORACIONES (LECTURA FLUIDA)
+        // ==========================================
+        function renderModeSentences(container, level) {
+            const sObj = level.sentences[currentSentenceIdx];
+            const words = sObj.text.split(' ');
+
+            const wordsHtml = words.map((w, i) => `
+                <button id="sent-word-${i}" onclick="speak('${w}')"
+                    class="bg-white border-2 border-sky-200 text-slate-800 font-bold text-3xl px-4 py-2 rounded-2xl shadow-sm transition-all duration-200">
+                    ${w}
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-3xl p-5 shadow-lg border-2 border-white text-center">
+                    <span class="text-xs font-bold text-slate-400">Frase ${currentSentenceIdx + 1} de ${level.sentences.length}</span>
+                    
+                    <div class="text-7xl my-4">${sObj.emoji}</div>
+
+                    <!-- Palabras de la oración -->
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 my-6">
+                        ${wordsHtml}
+                    </div>
+
+                    <button onclick="readSentenceGuided()" class="btn-3d w-full bg-gradient-to-r from-sky-400 to-blue-500 text-white font-bold text-xl py-4 rounded-2xl flex items-center justify-center gap-2 mb-4">
+                        <span>📖</span> Leer oración
+                    </button>
+
+                    <div class="flex justify-between gap-3">
+                        <button onclick="prevSentence()" class="btn-3d flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl">
+                            ⬅ Anterior
+                        </button>
+                        <button onclick="nextSentence()" class="btn-3d flex-1 bg-amber-400 text-white font-bold py-3 rounded-2xl">
+                            Siguiente ➡
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function readSentenceGuided() {
+            const level = levelsData[currentLevelIdx];
+            const sObj = level.sentences[currentSentenceIdx];
+            const words = sObj.text.split(' ');
+
+            const seq = words.map((w, i) => ({
+                text: w,
+                rate: slowMode ? 0.72 : 0.95,
+                delay: 180,
+                onStart: () => {
+                    words.forEach((_, idx) => {
+                        const el = document.getElementById(`sent-word-${idx}`);
+                        if (el) el.classList.remove('reading-active');
+                    });
+                    const activeEl = document.getElementById(`sent-word-${i}`);
+                    if (activeEl) activeEl.classList.add('reading-active');
+                }
+            }));
+
+            speakSequence(seq, 180, () => {
+                setTimeout(() => {
+                    words.forEach((_, idx) => {
+                        const el = document.getElementById(`sent-word-${idx}`);
+                        if (el) el.classList.remove('reading-active');
+                    });
+                }, 400);
+            });
+        }
+
+        function nextSentence() {
+            const level = levelsData[currentLevelIdx];
+            currentSentenceIdx = (currentSentenceIdx + 1) % level.sentences.length;
+            renderContent();
+        }
+
+        function prevSentence() {
+            const level = levelsData[currentLevelIdx];
+            currentSentenceIdx = (currentSentenceIdx - 1 + level.sentences.length) % level.sentences.length;
+            renderContent();
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        window.onload = function () {
+            document.getElementById('stars-count').textContent = stars;
+            renderLevelsBar();
+            setMode(1);
+        };
+    </script>
 </body>
 </html>
